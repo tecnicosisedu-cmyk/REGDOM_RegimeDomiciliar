@@ -1,0 +1,24 @@
+REGDOM - Atualização de perfis e materiais
+
+1. Faça cópia de segurança do banco PostgreSQL e da pasta uploads.
+2. Mantenha as variáveis de ambiente REGDOM_DATABASE_URL e REGDOM_SECRET_KEY configuradas.
+3. Para banco já existente, execute apenas migracao_materiais.sql no PostgreSQL.
+4. Para instalação nova, execute banco_regime_domiciliar.sql e depois migracao_materiais.sql.
+5. Instale as dependências: python -m pip install -r requirements.txt
+6. Inicie: python -m flask --app app run
+7. Entre com uma conta existente de administrador ou coordenação.
+
+Rotas novas:
+GET /materiais
+POST /materiais/publicar
+GET /materiais/<id>/baixar
+GET /usuarios
+POST /usuarios/<id>/editar
+POST /usuarios/<id>/excluir
+
+A exclusão de usuário é lógica (desativação), para preservar referências de solicitações e histórico.
+O perfil ESTUDANTE corresponde ao Aluno do PDF. O perfil SECRETARIA foi mantido por compatibilidade.
+As avaliações permanecem acessíveis em /avaliacoes e /conteudo para compatibilidade.
+
+Validação realizada: sintaxe Python e compilação de templates Jinja.
+Pendente: testes integrados em banco PostgreSQL configurado com dados reais, login, uploads e fluxos de permissão.

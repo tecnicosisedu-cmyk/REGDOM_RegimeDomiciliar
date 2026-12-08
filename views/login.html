@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Gestão do Regime Domiciliar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="tela-login">
+
+    <div class="mensagens">
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% if mensagens %}
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem {{ categoria }}">
+                        {{ mensagem }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <main class="conteudo-login">
+
+        <div class="cartao cartao-login">
+
+            <h3>Sistema de Gestão do Regime Domiciliar</h3>
+
+            <form method="post" action="{{ url_for('login') }}">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token }}"
+                >
+
+                <label for="email">E-mail:</label>
+
+                <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="Digite aqui seu e-mail"
+                    autocomplete="username"
+                    required
+                >
+
+                <label for="senha">Senha:</label>
+
+                <input
+                    id="senha"
+                    name="senha"
+                    type="password"
+                    placeholder="Digite aqui sua senha"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button type="submit">
+                    Entrar
+                </button>
+
+            </form>
+
+            <p class="recuperar-senha">
+                <a href="{{ url_for('recuperar') }}">
+                    Esqueci minha senha
+                </a>
+            </p>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

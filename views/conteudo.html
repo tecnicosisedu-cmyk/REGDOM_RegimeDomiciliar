@@ -1,0 +1,46 @@
+<header>
+    <div><h1>Avaliações</h1><p>{{ g.usuario.nome }} · {{ g.usuario.perfil }}</p></div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Solicitações</a>
+        <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Sair</button>
+        </form>
+    </nav>
+</header>
+<main>
+    <section>
+        {% for avaliacao in conteudos %}
+            <article class="cartao-avaliacao">
+                <div class="titulo-linha">
+                    <div>
+                        <h2>{{ avaliacao.titulo }}</h2>
+                        <p>{{ avaliacao.disciplina_nome }} · {{ avaliacao.professor_nome }}</p>
+                    </div>
+                    <span class="situacao">{{ avaliacao.situacao }}</span>
+                </div>
+                <p>{{ avaliacao.descricao }}</p>
+                <p>Estudante: {{ avaliacao.estudante_nome }}</p>
+                <p>Prazo: {{ avaliacao.prazo.strftime('%d/%m/%Y %H:%M') }}</p>
+                {% if avaliacao.nota is not none %}<p>Nota: {{ avaliacao.nota }} · {{ avaliacao.parecer or '' }}</p>{% endif %}
+                {% if g.usuario.perfil == 'ESTUDANTE' and avaliacao.situacao in ['DISPONIBILIZADA', 'ATRASADA'] %}
+                    <form method="post" action="{{ url_for('entregar_avaliacao', id_avaliacao=avaliacao.id_avaliacao) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit">Registrar entrega</button>
+                    </form>
+                {% endif %}
+                {% if g.usuario.perfil in ['PROFESSOR', 'COORDENACAO', 'ADMINISTRADOR'] %}
+                    <form method="post" action="{{ url_for('registrar_nota', id_avaliacao=avaliacao.id_avaliacao) }}" class="formulario-linha">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="number" name="nota" min="0" max="100" step="0.01" placeholder="Nota" required>
+                        <input name="parecer" placeholder="Parecer">
+                        <button type="submit">Avaliar</button>
+                    </form>
+                {% endif %}
+                <a href="{{ url_for('detalhar_solicitacao', id_solicitacao=avaliacao.id_solicitacao) }}">Abrir solicitação</a>
+            </article>
+        {% else %}
+            <p>Nenhuma avaliação encontrada.</p>
+        {% endfor %}
+    </section>
+</main>

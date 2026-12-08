@@ -1,0 +1,26 @@
+<div class="cartao">
+    <h3>Recuperar senha</h3>
+
+    <form method="post" action="{{ url_for('recuperar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <p>
+            <label for="email-recuperacao">E-mail:</label>
+        </p>
+
+        <input
+            id="email-recuperacao"
+            name="email"
+            type="email"
+            placeholder="Digite aqui seu e-mail"
+            required
+        >
+
+        <button type="submit">Enviar e-mail</button>
+    </form>
+
+    <p>
+        <a href="{{ url_for('login') }}">
+            Voltar ao login
+        </a>
+    </p>
+</div>

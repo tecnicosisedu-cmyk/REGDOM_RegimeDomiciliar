@@ -1,0 +1,65 @@
+<header>
+    <div><h1>{{ solicitacao.protocolo }}</h1><p>{{ solicitacao.estudante_nome }} · {{ solicitacao.matricula }}</p></div>
+    <nav><a href="{{ url_for('dashboard') }}">Voltar</a><a href="{{ url_for('conteudo') }}">Avaliações</a></nav>
+</header>
+<main>
+    <section>
+        <div class="titulo-linha"><h2>Dados da solicitação</h2><span class="situacao">{{ solicitacao.situacao_atual }}</span></div>
+        <p>Curso: {{ solicitacao.curso }} · Turma: {{ solicitacao.turma or 'Não informada' }}</p>
+        <p>Período: {{ solicitacao.data_inicio.strftime('%d/%m/%Y') }} a {{ solicitacao.data_fim.strftime('%d/%m/%Y') }}</p>
+        <p>{{ solicitacao.motivo }}</p>
+        {% if g.usuario.perfil in ['COORDENACAO', 'SECRETARIA', 'ADMINISTRADOR'] %}
+            <form method="post" action="{{ url_for('alterar_situacao', id_solicitacao=solicitacao.id_solicitacao) }}" class="formulario-linha">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <select name="nova_situacao" required>{% for item in situacoes %}<option value="{{ item }}">{{ item }}</option>{% endfor %}</select>
+                <input name="justificativa" placeholder="Justificativa">
+                <button type="submit">Atualizar situação</button>
+            </form>
+        {% endif %}
+    </section>
+    <section>
+        <h2>Documentos</h2>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('enviar_documento', id_solicitacao=solicitacao.id_solicitacao) }}" class="formulario-linha">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input name="tipo" placeholder="Tipo do documento" required>
+            <input type="file" name="arquivo" required>
+            <button type="submit">Enviar</button>
+        </form>
+        <ul>{% for documento in documentos %}<li>{{ documento.tipo }} · <a href="{{ url_for('baixar_documento', id_documento=documento.id_documento) }}">{{ documento.nome_arquivo }}</a> · {{ documento.usuario_envio }}</li>{% else %}<li>Nenhum documento enviado.</li>{% endfor %}</ul>
+    </section>
+    <section>
+        <h2>Disciplinas e avaliações</h2>
+        {% if g.usuario.perfil in ['COORDENACAO', 'SECRETARIA', 'ADMINISTRADOR'] %}
+            <form method="post" action="{{ url_for('vincular_disciplina', id_solicitacao=solicitacao.id_solicitacao) }}" class="formulario-grade">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <label>Disciplina<select name="id_disciplina" required>{% for disciplina in disciplinas %}<option value="{{ disciplina.id_disciplina }}">{{ disciplina.codigo }} · {{ disciplina.nome }}</option>{% endfor %}</select></label>
+                <label>Professor<select name="id_professor" required>{% for professor in professores %}<option value="{{ professor.id_usuario }}">{{ professor.nome }}</option>{% endfor %}</select></label>
+                <label class="campo-largo">Plano de atividades<textarea name="plano_atividades"></textarea></label>
+                <button type="submit">Vincular disciplina</button>
+            </form>
+        {% endif %}
+        {% for vinculo in vinculos %}
+            <article class="cartao-avaliacao">
+                <h3>{{ vinculo.codigo }} · {{ vinculo.disciplina_nome }}</h3>
+                <p>Professor: {{ vinculo.professor_nome }}</p>
+                <p>{{ vinculo.plano_atividades or 'Plano não informado.' }}</p>
+                {% for avaliacao in avaliacoes if avaliacao.id_vinculo == vinculo.id_vinculo %}
+                    <p><strong>{{ avaliacao.titulo }}</strong> · {{ avaliacao.situacao }} · prazo {{ avaliacao.prazo.strftime('%d/%m/%Y %H:%M') }}</p>
+                {% endfor %}
+                {% if g.usuario.perfil in ['PROFESSOR', 'COORDENACAO', 'ADMINISTRADOR'] %}
+                    <form method="post" action="{{ url_for('cadastrar_avaliacao', id_vinculo=vinculo.id_vinculo) }}" class="formulario-grade">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <label>Título<input name="titulo" required></label>
+                        <label>Prazo<input type="datetime-local" name="prazo" required></label>
+                        <label class="campo-largo">Descrição<textarea name="descricao" required></textarea></label>
+                        <button type="submit">Cadastrar avaliação</button>
+                    </form>
+                {% endif %}
+            </article>
+        {% else %}<p>Nenhuma disciplina vinculada.</p>{% endfor %}
+    </section>
+    <section>
+        <h2>Histórico de situação</h2>
+        <ol class="historico">{% for item in historico %}<li><strong>{{ item.nova_situacao }}</strong> · {{ item.data_hora.strftime('%d/%m/%Y %H:%M') }} · {{ item.usuario_nome }}<br>{{ item.justificativa or '' }}</li>{% endfor %}</ol>
+    </section>
+</main>

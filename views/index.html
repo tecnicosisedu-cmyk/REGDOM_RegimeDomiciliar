@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>SISTEMA DE GESTÃO DE REGIME DOMICILIAR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<!-- Declaração do documento, idioma, codificação e exebição da página em dispositivos móveis, e vinculação ao CSS com importação da página CSS conforme seu endereço. -->
+<body>
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% if mensagens %}
+            <div class="mensagens">
+                {% for categoria, mensagem in mensagens %}
+                    <div class="mensagem {{ categoria }}" role="alert">{{ mensagem }}</div> <!-- Transforma a mensagem do Flask em um elemento HTML visível. -->
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+    <!-- Executa instruções lógicas - Recupera as mensagens temporárias Ex: Login Feito com Sucesso -->
+    {% if pagina == "login" %}
+        {% include 'login.html' %}
+    {% elif pagina == "recuperar" %}
+        {% include 'recuperasenha.html' %}
+    {% elif pagina == "dashboard" %}
+        {% include 'dashboard.html' %}
+    {% elif pagina == "conteudo" %}
+        {% include 'conteudo.html' %}
+    {% elif pagina == "materiais" %}
+        {% include "materiais.html" %}
+    {% elif pagina == "usuarios" %}
+        {% include "usuarios.html" %}
+    {% elif pagina == "solicitacao" %}
+        {% include 'solicitacao.html' %}
+    {% endif %}
+<!-- JavaScript - Aguarda o carregamento do html, conforme função que será executada  -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const mensagens = document.querySelectorAll(".mensagem");
+
+        mensagens.forEach(function (mensagem) {
+            setTimeout(function () {
+                mensagem.classList.add("oculta");
+
+                setTimeout(function () {
+                    mensagem.remove();
+                }, 500);
+            }, 4000); /* Funções executadas a cada 4 segundos */
+        });
+    });
+    </script>
+</body>
+</html>

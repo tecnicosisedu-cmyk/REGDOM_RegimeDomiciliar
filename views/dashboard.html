@@ -1,0 +1,105 @@
+<header>
+    <div>
+        <h1>Sistema de Gestão - Regime Domiciliar</h1>
+        <p>{{ g.usuario.nome }} · {{ g.usuario.perfil }}</p>
+    </div>
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Solicitações</a>
+        <a href="{{ url_for('materiais') }}">Materiais</a>
+        <a href="{{ url_for('conteudo') }}">Avaliações</a>
+        {% if g.usuario.perfil in ["ADMINISTRADOR", "COORDENACAO"] %}<a href="{{ url_for('listar_usuarios') }}">Usuários</a>{% endif %}
+        <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit">Sair</button>
+        </form>
+    </nav>
+</header>
+<main>
+    {% if g.usuario.perfil in ["ESTUDANTE", "COORDENACAO", "SECRETARIA", "ADMINISTRADOR"] %}
+    <section>
+        <h2>Nova solicitação</h2>
+        <form method="post" action="{{ url_for('cadastrar_solicitacao') }}" class="formulario-grade">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            {% if g.usuario.perfil in ['COORDENACAO', 'SECRETARIA', 'ADMINISTRADOR'] %}
+                <label>Estudante
+                    <select name="id_estudante" required>
+                        <option value="">Selecione</option>
+                        {% for estudante in estudantes %}
+                            <option value="{{ estudante.id_usuario }}">{{ estudante.nome }} · {{ estudante.matricula }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+            {% endif %}
+            <label>Data inicial<input type="date" name="data_inicio" required></label>
+            <label>Data final<input type="date" name="data_fim" required></label>
+            <label class="campo-largo">Motivo<textarea name="motivo" required></textarea></label>
+            <button type="submit">Cadastrar solicitação</button>
+        </form>
+    </section>
+    {% endif %}
+    {% if g.usuario.perfil in ['COORDENACAO', 'ADMINISTRADOR'] %}
+        <section>
+            <details>
+                <summary>Cadastrar estudante ou professor</summary>
+                <form method="post" action="{{ url_for('cadastrar_usuario') }}" class="formulario-grade">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label>Nome<input name="nome" required></label>
+                    <label>E-mail<input name="email" type="email" required></label>
+                    <label>Senha inicial<input name="senha" type="password" required></label>
+                    <label>Perfil
+                        <select name="perfil" required>
+                            <option value="ESTUDANTE">Estudante</option>
+                            <option value="PROFESSOR">Professor</option>
+                            <option value="COORDENACAO">Coordenação</option>
+                            {% if g.usuario.perfil == "ADMINISTRADOR" %}<option value="ADMINISTRADOR">Administrador</option>{% endif %}
+                        </select>
+                    </label>
+                    <label>Matrícula<input name="matricula" required></label>
+                    <label>Curso<input name="curso"></label>
+                    <label>Turma<input name="turma"></label>
+                    <label>Área de atuação<input name="area_atuacao"></label>
+                    <button type="submit">Cadastrar usuário</button>
+                </form>
+            </details>
+            <details>
+                <summary>Cadastrar disciplina</summary>
+                <form method="post" action="{{ url_for('cadastrar_disciplina') }}" class="formulario-grade">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label>Código<input name="codigo" required></label>
+                    <label>Nome<input name="nome" required></label>
+                    <label>Carga horária<input name="carga_horaria" type="number" min="1" required></label>
+                    <button type="submit">Cadastrar disciplina</button>
+                </form>
+            </details>
+        </section>
+    {% endif %}
+    <section>
+        <h2>Painel {{ {"ESTUDANTE": "do Aluno", "PROFESSOR": "do Professor", "COORDENACAO": "da Coordenação", "ADMINISTRADOR": "do Administrador", "SECRETARIA": "da Secretaria"}.get(g.usuario.perfil, "") }}</h2>
+        <p><a href="{{ url_for('materiais') }}">Acessar materiais e publicações</a></p>
+    </section>
+    <section>
+        <div class="titulo-linha">
+            <h2>Solicitações</h2>
+            {% if g.usuario.perfil != 'ESTUDANTE' %}
+                <form method="get">
+                    <select name="situacao" onchange="this.form.submit()">
+                        <option value="">Todas as situações</option>
+                        {% for situacao in situacoes %}
+                            <option value="{{ situacao }}" {% if request.args.get('situacao') == situacao %}selected{% endif %}>{{ situacao }}</option>
+                        {% endfor %}
+                    </select>
+                </form>
+            {% endif %}
+        </div>
+        {% for solicitacao in solicitacoes %}
+            <a class="cartao-registro" href="{{ url_for('detalhar_solicitacao', id_solicitacao=solicitacao.id_solicitacao) }}">
+                <strong>{{ solicitacao.protocolo }}</strong>
+                <span>{{ solicitacao.estudante_nome }} · {{ solicitacao.matricula }}</span>
+                <span>{{ solicitacao.data_inicio.strftime('%d/%m/%Y') }} a {{ solicitacao.data_fim.strftime('%d/%m/%Y') }}</span>
+                <span class="situacao">{{ solicitacao.situacao_atual }}</span>
+            </a>
+        {% else %}
+            <p>Nenhuma solicitação encontrada.</p>
+        {% endfor %}
+    </section>
+</main>

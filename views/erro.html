@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Erro {{ codigo }}</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><main><section><h1>Erro {{ codigo }}</h1><p>{{ mensagem }}</p><a href="{{ url_for('dashboard') if g.usuario else url_for('login') }}">Voltar</a></section></main></body>
+</html>
